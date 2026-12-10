@@ -17,7 +17,7 @@
 #   make test                  worker + web tests
 #
 # wrangler, vite, etc. are local devDependencies; no global install needed.
-DEVICE   ?= garage
+DEVICE   ?= attic
 INTERVAL ?= 5
 PORT     ?= $(firstword $(wildcard /dev/ttyUSB* /dev/ttyACM*) /dev/ttyUSB0)
 
@@ -27,9 +27,9 @@ PORT     ?= $(firstword $(wildcard /dev/ttyUSB* /dev/ttyACM*) /dev/ttyUSB0)
 help:
 	@echo "Targets:"
 	@echo "  make setup                     create .env, install worker/web deps, generate .dev.vars"
-	@echo "  make secrets DEVICE=garage     write firmware/src/secrets.h from .env"
-	@echo "  make build DEVICE=garage       compile firmware (PlatformIO)"
-	@echo "  make upload DEVICE=garage [PORT=/dev/ttyUSB0]"
+	@echo "  make secrets DEVICE=attic     write firmware/src/secrets.h from .env"
+	@echo "  make build DEVICE=attic       compile firmware (PlatformIO)"
+	@echo "  make upload DEVICE=attic [PORT=/dev/ttyUSB0]"
 	@echo "  make monitor [PORT=/dev/ttyUSB0]"
 	@echo "  make dev-vars                  .env -> worker/.dev.vars"
 	@echo "  make worker-dev                local Worker at http://localhost:8787"
