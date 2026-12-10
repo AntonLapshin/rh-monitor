@@ -1,0 +1,18 @@
+{
+  "name": "rh-monitor-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "bash ../scripts/worker-deploy.sh",
+    "tail": "wrangler tail",
+    "test": "vitest run --config vitest.config.mjs",
+    "test:workers": "vitest run --config vitest.workers.config.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.2",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.173.0"
+  }
+}

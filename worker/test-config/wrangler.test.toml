@@ -1,0 +1,26 @@
+# Test-only Wrangler config for `npm run test:workers`. Fake tokens only.
+# Never deploy with this file, and never put real tokens here.
+#
+# This lives in a subdirectory on purpose: the Cloudflare vitest plugin loads
+# `.dev.vars` from the config's directory and lets it override config vars.
+# The subdirectory has no .dev.vars, so these fake values always win and the
+# integration suite is independent of local development secrets.
+name = "rh-monitor-test"
+main = "../src/index.js"
+compatibility_date = "2026-12-10"
+workers_dev = true
+
+[vars]
+RH_DEVICES = '{"garage":{"name":"Garage","token":"test-token-garage-0000000000000001"},"basement":{"name":"Basement","token":"test-token-basement-00000000000002"}}'
+RH_READ_TOKEN = "test-read-token-000000000000000001"
+RH_RETENTION_DAYS = "180"
+RH_ONLINE_WINDOW_SECONDS = "180"
+RH_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
+[[durable_objects.bindings]]
+name = "RH_MONITOR"
+class_name = "RhMonitor"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RhMonitor"]

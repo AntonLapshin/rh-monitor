@@ -1,0 +1,25 @@
+# RH Monitor Worker — Cloudflare Worker + Durable Object.
+#
+# Deploy:  make worker-deploy   (reads RH_API_URL from the repo-root .env and
+#          attaches it as a Workers Custom Domain)
+# Local:   make worker-dev      (reads worker/.dev.vars; port 8787)
+#
+# RH_DEVICES and RH_READ_TOKEN are secrets, not vars: use
+# `make worker-secrets` (production) or worker/.dev.vars (local).
+name = "rh-monitor"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+workers_dev = true
+
+[vars]
+RH_RETENTION_DAYS = "180"
+RH_ONLINE_WINDOW_SECONDS = "180"
+RH_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
+[[durable_objects.bindings]]
+name = "RH_MONITOR"
+class_name = "RhMonitor"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RhMonitor"]

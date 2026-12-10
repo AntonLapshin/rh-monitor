@@ -1,0 +1,11 @@
+# Copy to worker/.dev.vars for local dev (gitignored). Normally generated:
+#   make dev-vars
+#
+# Generate tokens with: openssl rand -hex 24
+# The SAME tokens go in the repo-root .env and in `make worker-secrets` for
+# production. RH_DEVICES is a compact JSON object keyed by device id.
+RH_DEVICES={"garage":{"name":"Garage","token":"CHANGEME-garage-token-at-least-32-chars-0001"},"basement":{"name":"Basement","token":"CHANGEME-basement-token-at-least-32-chars-02"}}
+RH_READ_TOKEN=CHANGEME-read-token-at-least-32-chars-long-0001
+RH_RETENTION_DAYS=180
+RH_ONLINE_WINDOW_SECONDS=180
+RH_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173

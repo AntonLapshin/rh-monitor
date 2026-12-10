@@ -1,0 +1,38 @@
+# Secrets: only .env.example and .dev.vars.example are committed.
+.env
+.env.*
+!.env.example
+firmware/src/secrets.h
+
+# Cloudflare Worker local dev (real tokens live in .dev.vars).
+worker/.dev.vars
+worker/.dev.vars.*
+!worker/.dev.vars.example
+worker/.wrangler/
+worker/node_modules/
+worker/dist/
+worker/coverage/
+
+# Web app
+web/node_modules/
+web/dist/
+web/.vite/
+web/coverage/
+
+# Build output / tool caches
+.pio/
+build/
+.vscode/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.uv-cache/
+*.bin
+*.elf
+*.map
+*.o
+
+# Editor / OS noise
+.DS_Store
+*~
