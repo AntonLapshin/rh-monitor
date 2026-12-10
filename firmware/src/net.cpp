@@ -66,7 +66,6 @@ int netRssi() { return WiFi.RSSI(); }
 template <typename Client>
 static int postJson(Client &client, const String &url, const String &payload, String &response) {
   HTTPClient http;
-  http.setConnectTimeout(5000);
   http.setTimeout(RH_HTTP_TIMEOUT_MS);
   http.setReuse(false);
 
@@ -112,7 +111,7 @@ int netPostReading(const Reading &reading, int rssi, String &response) {
     code = postJson(client, url, payload, response);
     if (code <= 0) {
       char err[96] = {0};
-      client.lastError(err, sizeof(err));
+      client.getLastSSLError(err, sizeof(err));
       LOG_W("http: POST failed code=%d tls=\"%s\" heap=%u", code, err,
             (unsigned)ESP.getFreeHeap());
     }

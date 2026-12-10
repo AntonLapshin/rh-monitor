@@ -32,12 +32,28 @@ export type ReadingsParams = {
   max_points?: number;
 };
 
-export const api = {
-  devices(): Promise<DevicesResponse> {
-    return fetch("/api/v1/devices", {
+async function request<T>(url: string): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
       cache: "no-store",
       headers: { Accept: "application/json" },
-    }).then((res) => handle<DevicesResponse>(res));
+    });
+  } catch {
+    // fetch only rejects for network-level failures (dev server down, proxy
+    // target unreachable). Surface that as an actionable message instead of
+    // the browser's bare "Failed to fetch".
+    throw new ApiError(
+      "Failed to reach the API. Check the Vite proxy target (RH_API_URL) and that the Worker is running.",
+      0,
+    );
+  }
+  return handle<T>(response);
+}
+
+export const api = {
+  devices(): Promise<DevicesResponse> {
+    return request<DevicesResponse>("/api/v1/devices");
   },
 
   readings(params: ReadingsParams): Promise<ReadingsResponse> {
@@ -48,9 +64,6 @@ export const api = {
       bucket: String(params.bucket ?? "auto"),
       max_points: String(params.max_points ?? 600),
     });
-    return fetch(`/api/v1/readings?${query.toString()}`, {
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-    }).then((res) => handle<ReadingsResponse>(res));
+    return request<ReadingsResponse>(`/api/v1/readings?${query.toString()}`);
   },
 };

@@ -10,25 +10,29 @@ a 1 h / 6 h / 24 h / 7 d / 30 d history chart.
 cd ..
 make dev-vars       # if worker/.dev.vars does not exist yet
 make worker-dev     # terminal 1: http://localhost:8787
-make web-dev        # terminal 2: http://localhost:5173
+RH_API_URL=http://localhost:8787 make web-dev   # terminal 2: http://localhost:5173
 ```
 
 Or from this directory:
 
 ```bash
 npm install
-npm run dev
+npm run dev         # proxies to RH_API_URL from the repo-root .env
 npm run build       # tsc --noEmit + vite build
 npm test            # unit tests for units/chart/time helpers
 ```
 
-The dev server proxies `/api` to `RH_API_URL`. `make web-dev` defaults that to
-`http://localhost:8787`; running `npm run dev` directly reads `RH_API_URL` from the
-repo-root `.env` instead. To point the proxy somewhere else:
+The dev server proxies `/api` to `RH_API_URL`, resolved in this order: shell environment,
+repo-root `.env`, then `http://localhost:8787` when unset (or still the `your-url`
+placeholder). That means a plain `make web-dev` after `make worker-deploy` talks to the
+deployed Worker; add the local override when developing against `make worker-dev`:
 
 ```bash
-RH_API_URL=https://rh.example.com npm run dev
+RH_API_URL=http://localhost:8787 make web-dev
+RH_API_URL=https://rh.example.com npm run dev   # explicit remote target
 ```
+
+Vite prints the active proxy target at startup.
 
 `RH_READ_TOKEN` is read from `.env` as well. If it is missing, the proxy sends an empty
 bearer token and the Worker returns `401`.
@@ -74,7 +78,7 @@ Worker, so a static host needs an equivalent rewrite/proxy that injects the read
 | Symptom | Check |
 |---|---|
 | `401 invalid_token` in the browser | `.env` missing `RH_READ_TOKEN`, or Vite not restarted after changing it |
-| `ECONNREFUSED` | Worker not running at `RH_API_URL` |
+| `ECONNREFUSED` / `HTTP 500` / `Failed to reach the API` | No Worker at the proxy target. Vite prints `[rh-monitor] proxying /api to <target>` at startup; start `make worker-dev` or set `RH_API_URL` to the deployed host |
 | Empty chart but cards show data | Selected range has no rows; try 24 h/7 d or check retention |
 | Stale data after changing devices | Hard-refresh; React Query caches for 30 s |
 | Token visible in browser requests | You are bypassing the proxy (e.g. absolute `RH_API_URL` fetch); use relative `/api` URLs |

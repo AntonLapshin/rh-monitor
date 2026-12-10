@@ -48,6 +48,22 @@ Relevant `.env` keys:
 
 ### PlatformIO (preferred)
 
+Install the `pio` CLI once. From the repo root, `make setup` (or `make pio-install`)
+installs it automatically via `uv`, `pipx`, or a private venv:
+
+```bash
+make pio-install
+```
+
+To install it manually instead:
+
+```bash
+uv tool install platformio     # or: pipx install platformio
+# python3 -m pip install --user platformio   # fallback; may be blocked by PEP 668
+```
+
+Then compile and flash:
+
 ```bash
 cd firmware
 pio run                       # compile
@@ -59,9 +75,19 @@ or from the repo root:
 
 ```bash
 make build DEVICE=garage
-make upload DEVICE=garage PORT=/dev/ttyUSB0
-make monitor PORT=/dev/ttyUSB0
+make upload DEVICE=garage          # auto-detects the serial port
+make monitor
+make ports                         # show attached USB serial ports
 ```
+
+`PORT` is optional (`PORT=/dev/ttyUSB0` forces a specific device). The Makefile prefers
+`/dev/serial/by-id/*` and otherwise uses the first `ttyUSB*`/`ttyACM*`/`ttyCH343USB*`
+port. If nothing is attached it stops with a hardware checklist rather than an esptool
+traceback.
+
+`make build`/`upload`/`monitor` install PlatformIO automatically if `pio` is missing.
+On a machine that only runs the Worker/web app, skip it during setup with
+`SKIP_PIO=1 make setup`.
 
 ### arduino-cli
 
@@ -120,6 +146,7 @@ pragmatic upgrade.
 
 | Symptom | Check |
 |---|---|
+| `make upload` says no serial device / port does not exist | Use a USB **data** cable (charge-only cables create no `/dev/ttyUSB*`), try another port, check `make ports` and `sudo dmesg \| tail` for `ch341-uart` |
 | No serial output | Correct port, 115200 baud, USB **data** cable, `RH_DEBUG=1` |
 | `missing secrets.h values` | Run `make secrets DEVICE=<id>` and re-flash |
 | WiFi timeout | 2.4 GHz SSID only; guest networks often isolate clients |

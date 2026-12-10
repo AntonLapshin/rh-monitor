@@ -16,7 +16,10 @@ $EDITOR .env          # WiFi SSID/password, device names, RH_API_URL
 
 1. Creates `.env` from `.env.example` with fresh random tokens (if absent).
 2. Installs Worker and web dependencies.
-3. Generates `worker/.dev.vars`.
+3. Installs PlatformIO (`pio`) if it is not already on `PATH`.
+4. Generates `worker/.dev.vars`.
+
+Use `SKIP_PIO=1 make setup` on a Worker/web-only machine.
 
 It does **not** generate `firmware/src/secrets.h`, because that requires real WiFi
 credentials. Run `make secrets DEVICE=<id>` after editing `.env`.
@@ -26,7 +29,7 @@ Verify the local stack before touching production:
 ```bash
 make worker-dev
 RH_API_URL=http://localhost:8787 make smoke   # separate terminal
-make web-dev
+RH_API_URL=http://localhost:8787 make web-dev
 ```
 
 ## 2. Deploying the Worker
@@ -84,8 +87,13 @@ uses the `v1` migration in `worker/wrangler.toml`.
 
    ```bash
    make secrets DEVICE=attic
-   make upload DEVICE=attic PORT=/dev/ttyUSB0
+   make upload DEVICE=attic          # PORT is auto-detected
+   make ports                        # if nothing is detected
    ```
+
+   If `make upload` reports no serial device, the board is not enumerating: use a USB
+   **data** cable, try another port, and confirm `sudo dmesg | tail` shows
+   `ch341-uart converter now attached to ttyUSB0` after replugging.
 
 5. The device appears in `/api/v1/devices` immediately (registry entry with no readings)
    and in the dashboard on the next poll.
@@ -200,6 +208,7 @@ delete the Durable Object storage through Cloudflare's tooling only after export
 | Device 403 | Read token flashed as device token | Generate the device token, reflash |
 | Device 429 | Interval too short / retry storm | Check `RH_INTERVAL_SECONDS`, firmware logs |
 | Dashboard 401 | Vite proxy lacks the token | `make dev-vars`, restart `make web-dev` |
+| Dashboard 500 / ECONNREFUSED | No Worker at the Vite proxy target | `make web-dev` uses `RH_API_URL` from `.env`; start `make worker-dev` or set `RH_API_URL=http://localhost:8787` |
 | Chart gaps | Device offline or network outage | Check online state and serial logs |
 | History 400 | Bad range or raw rows > `max_points` | Use `bucket=auto` or narrow the range |
 | Data older than expected | Retention or simulator rows | Check `RH_RETENTION_DAYS`; export CSV |
